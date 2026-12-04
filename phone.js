@@ -31,12 +31,16 @@ screen('rine', 'RINE', 'RINE', 'RINE_トーク一覧_共通', [
 ]);
 screen('group', 'グループトーク', 'RINE', 'RINE_グループトーク_ノイズ');
 screen('direct', '個別トーク', 'RINE', 'RINE_個別トーク_ノイズ');
-screen('calls', '通話履歴', '通話', '通話_履歴一覧_共通', [
-  ['キーパッド', [6, 88, 44, 7], 'dial'],
-]);
-screen('dial', 'キーパッド', '通話', '通話_キーパッド_共通', [
-  ['履歴', [50, 88, 44, 7], 'calls'],
-]);
+const callTabs = [
+  ['dial', 'キーパッド'], ['calls', '履歴'], ['contacts', '連絡先'],
+];
+screen('calls', '通話履歴', '通話', '通話_履歴一覧_共通');
+screen('dial', 'キーパッド', '通話', '通話_キーパッド_共通');
+screens.contacts = {
+  title: '連絡先（グループ）',
+  path: () => '追加画像/通話_連絡先.png',
+  actions: [],
+};
 screen('wallet', '電子マネー', '電子マネー', '電子マネー_履歴あり_共通');
 screen('map', '位置情報', '位置情報', () => state.location
   ? '位置情報_山奥_共通' : '位置情報_電波なし_共通',
@@ -99,8 +103,18 @@ function render() {
   for (const [label, box, action, visible] of actions) {
     if (!visible || visible()) addButton(label, box, action);
   }
+  const inCall = callTabs.some(([id]) => id === current);
+  if (inCall) {
+    callTabs.forEach(([id, label], i) => {
+      const tab = addButton(label, [8.75 + i * 27.5, 88.2, 27.5, 5.6], () => {
+        current = id;
+      }, label);
+      tab.className = 'call-tab';
+      tab.setAttribute('aria-pressed', String(id === current));
+    });
+  }
   if (current !== 'home' && current !== 'off') {
-    addButton('戻る', [6, 91, 14, 6], back, '‹');
+    addButton('戻る', inCall ? [81, 5.3, 11, 5.5] : [6, 91, 14, 6], back, '‹');
     addButton('ホームに戻る', [37, 94, 26, 5], home);
   }
 }
@@ -127,6 +141,7 @@ function addButton(label, [left, top, width, height], action, text) {
     render();
   };
   controls.append(button);
+  return button;
 }
 
 render();
