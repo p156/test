@@ -2,6 +2,7 @@ const screens = {};
 const state = { wifi: false, connected: false, location: false, clock: true };
 const image = document.querySelector('#screen');
 const controls = document.querySelector('#controls');
+const contactContent = document.querySelector('#contact-content');
 let current = 'home';
 const trail = [];
 
@@ -36,11 +37,8 @@ const callTabs = [
 ];
 screen('calls', '通話履歴', '通話', '通話_履歴一覧_共通');
 screen('dial', 'キーパッド', '通話', '通話_キーパッド_共通');
-screens.contacts = {
-  title: '連絡先（グループ）',
-  path: () => '追加画像/通話_連絡先.png',
-  actions: [],
-};
+// Reuse the call frame and header; overlay only the contacts content.
+screen('contacts', '通話：連絡先', '通話', '通話_履歴一覧_共通');
 screen('wallet', '電子マネー', '電子マネー', '電子マネー_履歴あり_共通');
 screen('map', '位置情報', '位置情報', () => state.location
   ? '位置情報_山奥_共通' : '位置情報_電波なし_共通',
@@ -99,19 +97,30 @@ function render() {
   const { title, path, actions } = screens[current];
   image.alt = title;
   image.src = path();
+  contactContent.hidden = current !== 'contacts';
   controls.replaceChildren();
   for (const [label, box, action, visible] of actions) {
     if (!visible || visible()) addButton(label, box, action);
   }
   const inCall = callTabs.some(([id]) => id === current);
   if (inCall) {
-    callTabs.forEach(([id, label], i) => {
-      const tab = addButton(label, [8.75 + i * 27.5, 88.2, 27.5, 5.6], () => {
-        current = id;
-      }, label);
+    const nav = document.createElement('nav');
+    nav.className = 'call-tabs';
+    nav.setAttribute('aria-label', '通話の表示切り替え');
+    for (const [id, label] of callTabs) {
+      const tab = document.createElement('button');
+      tab.type = 'button';
       tab.className = 'call-tab';
+      tab.textContent = label;
       tab.setAttribute('aria-pressed', String(id === current));
-    });
+      tab.addEventListener('click', () => {
+        current = id;
+        render();
+        controls.querySelector('.call-tab[aria-pressed="true"]').focus();
+      });
+      nav.append(tab);
+    }
+    controls.append(nav);
   }
   if (current !== 'home' && current !== 'off') {
     addButton('戻る', inCall ? [81, 5.3, 11, 5.5] : [6, 91, 14, 6], back, '‹');
@@ -141,7 +150,6 @@ function addButton(label, [left, top, width, height], action, text) {
     render();
   };
   controls.append(button);
-  return button;
 }
 
 render();

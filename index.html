@@ -12,14 +12,29 @@ img { display: block; width: 100%; height: 100%; }
 button { position: absolute; border: 0; border-radius: 8px; background: transparent; cursor: pointer; touch-action: manipulation; }
 button:focus-visible { outline: 3px solid #176ebb; background: #176ebb20; }
 .back { color: #263648; background: #f1f4f8; font: 700 clamp(14px, 3dvh, 24px) system-ui; }
-.call-tab { border-radius: 0; color: #202b38; background: #fff; font: 700 clamp(9px, 1.55dvh, 14px) system-ui; }
+#contact-content { position: absolute; inset: 0; clip-path: inset(11.7% 8% 12%); pointer-events: none; }
+#contact-content[hidden] { display: none; }
+.call-tabs {
+  position: absolute; inset: 88% 8% 6% 8%; display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid #e4e8ed; background: #fff;
+}
+.call-tab {
+  position: relative; border-radius: 0; padding: 0; color: #202b38;
+  background: #fff; font: 700 clamp(9px, 1.55dvh, 14px) system-ui;
+}
 .call-tab[aria-pressed="true"] { color: #304f8b; background: #e6edf9; }
+.call-tab[aria-pressed="true"]::before {
+  content: ""; position: absolute; top: 0; inset-inline: 20%; height: 1px; background: #304f8b;
+}
+.call-tab:focus-visible { z-index: 1; }
 </style>
 <script src="phone.js" defer></script>
 </head>
 <body>
 <main aria-label="携帯画面">
   <img id="screen" alt="ホーム画面" src="共通画像/ホーム画面/ホーム画面_アイコン配置済み.png">
+  <img id="contact-content" src="追加画像/通話_連絡先.png" alt="グループ。登録された連絡先はありません" hidden>
   <div id="controls"></div>
 </main>
 </body>
