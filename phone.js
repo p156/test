@@ -5,6 +5,8 @@ const controls = document.querySelector('#controls');
 const contactContent = document.querySelector('#contact-content');
 let current = 'home';
 const trail = [];
+// Keep the menu icon tappable when it already occupies the top right.
+const screensWithRightMenu = new Set(['map', 'browser', 'browserMenu']);
 
 // Tap regions are percentages of each source image: left, top, width, height.
 function screen(id, title, folder, file, actions = []) {
@@ -123,7 +125,8 @@ function render() {
     controls.append(nav);
   }
   if (current !== 'home' && current !== 'off') {
-    addButton('戻る', inCall ? [81, 5.3, 11, 5.5] : [6, 91, 14, 6], back, '‹');
+    const backLeft = screensWithRightMenu.has(current) ? 68 : 81;
+    addButton('戻る', [backLeft, 5.3, 11, 5.5], back, '‹');
     addButton('ホームに戻る', [37, 94, 26, 5], home);
   }
 }
