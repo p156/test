@@ -5,9 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>携帯画面プロトタイプ</title>
 <style>
+[hidden] { display: none !important; }
+[data-color="red"] { --case-color: #d64248; }
+[data-color="blue"] { --case-color: #3475d6; }
+[data-color="yellow"] { --case-color: #e8b925; }
+[data-color="green"] { --case-color: #328a64; }
+[data-color="black"] { --case-color: #20242a; }
+[data-color="white"] { --case-color: #fff; }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #e8ecf1; }
-main { position: relative; width: min(100vw, 56.25dvh, 450px); aspect-ratio: 9 / 16; }
+main { position: relative; width: min(100vw, 56.25dvh, 450px); aspect-ratio: 9 / 16; container-type: inline-size; }
 img { display: block; width: 100%; height: 100%; }
 button { position: absolute; border: 0; border-radius: 8px; background: transparent; cursor: pointer; touch-action: manipulation; }
 button:focus-visible { outline: 3px solid #176ebb; background: #176ebb20; }
@@ -28,11 +35,42 @@ button:focus-visible { outline: 3px solid #176ebb; background: #176ebb20; }
   content: ""; position: absolute; top: 0; inset-inline: 20%; height: 1px; background: #304f8b;
 }
 .call-tab:focus-visible { z-index: 1; }
+.phone-picker {
+  width: min(100% - 32px, 440px); padding: clamp(18px, 5vw, 32px);
+  color: #202b38; background: #fff; border-radius: 20px; font-family: system-ui, sans-serif;
+}
+.phone-picker h1 { margin: 0 0 22px; font-size: clamp(21px, 6vw, 26px); }
+.phone-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.phone-options button {
+  position: static; display: grid; justify-items: center; gap: 8px; padding: 12px 4px;
+  border: 1px solid #d9e0e8; background: #f6f8fa; color: inherit; font: inherit;
+}
+.phone-options button:hover { background: #eaf0f6; }
+.phone-options button::before {
+  content: ""; width: 27px; height: 42px; border-radius: 7px; background: #f0f3f7;
+  border: 4px solid var(--case-color); outline: 1px solid #8893a1;
+}
+#phone::after {
+  content: ""; position: absolute; inset: 1.05% 2.55%; border-radius: 6cqw;
+  border: solid max(2px, 1.05cqw) var(--case-color);
+  box-shadow: 0 0 0 1px #20242a66; pointer-events: none;
+}
 </style>
 <script src="phone.js" defer></script>
 </head>
 <body>
-<main aria-label="携帯画面">
+<section id="phone-picker" class="phone-picker" aria-labelledby="picker-title">
+  <h1 id="picker-title">どの携帯を選ぶ？</h1>
+  <div class="phone-options">
+    <button type="button" data-color="red">赤</button>
+    <button type="button" data-color="blue">青</button>
+    <button type="button" data-color="yellow">黄</button>
+    <button type="button" data-color="green">緑</button>
+    <button type="button" data-color="black">黒</button>
+    <button type="button" data-color="white">白</button>
+  </div>
+</section>
+<main id="phone" aria-label="携帯画面" tabindex="-1" hidden>
   <img id="screen" alt="ホーム画面" src="共通画像/ホーム画面/ホーム画面_アイコン配置済み.png">
   <img id="contact-content" src="追加画像/通話_連絡先.png" alt="グループ。登録された連絡先はありません" hidden>
   <div id="controls"></div>

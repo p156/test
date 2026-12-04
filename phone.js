@@ -1,5 +1,7 @@
 const screens = {};
 const state = { wifi: false, connected: false, location: false, clock: true };
+const picker = document.querySelector('#phone-picker');
+const phone = document.querySelector('#phone');
 const image = document.querySelector('#screen');
 const controls = document.querySelector('#controls');
 const contactContent = document.querySelector('#contact-content');
@@ -155,4 +157,13 @@ function addButton(label, [left, top, width, height], action, text) {
   controls.append(button);
 }
 
-render();
+picker.addEventListener('click', (event) => {
+  const choice = event.target.closest('button[data-color]');
+  if (!choice) return;
+
+  phone.dataset.color = choice.dataset.color;
+  picker.hidden = true;
+  phone.hidden = false;
+  render();
+  phone.focus();
+});
